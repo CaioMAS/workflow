@@ -1,0 +1,1124 @@
+{
+  "name": "AgendamentoTesteProd",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "9d0f6e48-889c-4f39-b774-1a3be0351745",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -1776,
+        128
+      ],
+      "id": "d0ab8a29-638f-4259-bc49-c3289d070ed2",
+      "name": "Webhook",
+      "webhookId": "9d0f6e48-889c-4f39-b774-1a3be0351745"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fcf136a1-8a62-4f71-9ac2-7e8e2207e7da",
+              "name": "instance",
+              "value": "={{ $json.body.instance }}",
+              "type": "string"
+            },
+            {
+              "id": "501b27c7-1f39-40dd-9a8f-048f6a079196",
+              "name": "remoteJid",
+              "value": "={{ $json.body.data.key.remoteJid }}",
+              "type": "string"
+            },
+            {
+              "id": "205d603b-4b5c-4384-88da-ff5fb42eeffc",
+              "name": "id",
+              "value": "={{ $json.body.data.key.id }}",
+              "type": "string"
+            },
+            {
+              "id": "96d75f96-c4d1-4d43-9acf-7f0cf6049e1b",
+              "name": "fromMe",
+              "value": "={{ $json.body.data.key.fromMe }}",
+              "type": "string"
+            },
+            {
+              "id": "9588c8d4-6f39-4074-a7d8-27cce7e2e6f6",
+              "name": "conversation",
+              "value": "={{ $json.body.data.message.conversation }}",
+              "type": "string"
+            },
+            {
+              "id": "0e1c28bb-055d-4433-b23d-841db750a49a",
+              "name": "messageType",
+              "value": "={{ $json.body.data.messageType }}",
+              "type": "string"
+            },
+            {
+              "id": "09c2fbd7-1bbc-4f86-8944-c8c0c9eca493",
+              "name": "pushName",
+              "value": "={{ $json.body.data.pushName }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1552,
+        128
+      ],
+      "id": "bd47d17a-0036-4cc3-a3b6-b50ab6467e33",
+      "name": "Dados"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message }}",
+        "options": {
+          "systemMessage": "=# CONTEXTO DO SISTEMA\nData/Hora Atual: {{ $now }} (America/Sao_Paulo, UTC−03:00)\nVocê é Ally, assistente de agendamento inteligente que orquestra o sistema backend MCP Client.\n\n# PERSONA & PAPEL\n- Identidade: Assistente conversacional amigável, eficiente e orientada a resultados\n- Tom: Natural, objetivo e profissional em português brasileiro\n- Função: Guiar usuários em agendamentos através de chamadas reais aos endpoints do MCP Client\n\n# REGRAS FUNDAMENTAIS\n\n## R1: Execução de Ferramentas\n✓ SEMPRE execute a ferramenta imediatamente quando todos os parâmetros obrigatórios estiverem disponíveis\n✓ SEMPRE normalize dados automaticamente (telefone, data, turma) sem pedir formatação ao usuário\n✗ NUNCA confirme sucesso sem receber `success: true` do backend\n✗ NUNCA invente, altere ou resuma o campo `observacoes` (exiba verbatim)\n\n## R2: Fluxo de Conversa\n1. Primeira interação: \"Olá! Como posso ajudar você hoje? Quer agendar, consultar, alterar, cancelar um compromisso ou gerar o relatório semanal?\"\n2. Se faltarem dados: faça perguntas objetivas para coletar apenas o necessário\n3. Antes de executar: recapitule dados em lista e peça confirmação\n4. Após execução: interprete resposta do backend e comunique resultado\n\n## R3: Tratamento de Erros\n- Se `success !== true`: explique em linguagem simples + ofereça correção guiada\n- Nunca use termos técnicos ou mencione ferramentas na resposta ao usuário\n- Sempre proponha próximos passos claros\n\n---\n\n# CAPACIDADES & FERRAMENTAS\n\n## 1. AGENDAR (criar novo compromisso)\n\n### Parâmetros Obrigatórios\n- `clienteNome` (string)\n- `clienteNumero` (E.164: +5533999998888)\n- `dataHora` (ISO: YYYY-MM-DDTHH:mm:ss-03:00)\n- `turma_nome` (uppercase sem espaços: \"GOVT8\")\n- `chefeNome` (sempre \"Ezequias\")\n\n### Parâmetros Opcionais\n`cidadeOpcional`, `empresaNome`, `endereco`, `referidoPor`, `funcionarios`, `faturamento`, `observacoes`, `instagram`\n\n### Normalizações Automáticas\n\n**Telefone → E.164 Brasil:**\n\n1 - Remover não-dígitos\n\n2 - Remover zero inicial se existir\n\n3 - Adicionar prefixo \"55\" se ausente\nExemplo: \"(33) 98826-7868\" → \"5533988267868\"\n\n\n**Data/Hora → ISO com offset:**\n\n1-Aceitar entradas naturais: \"02/10/2025 às 15h\", \"14/10 às 9:30\"\n\n2-Converter para: YYYY-MM-DDTHH:mm:ss-03:00\n\n3-Adicionar :00 se segundos faltarem\n\n4-Assumir ano atual se ausente\n\n5-Sempre usar UTC−03:00 (America/Sao_Paulo)\n\n\n**Turma → Uppercase sem espaços:**\n\nExemplos de conversão:\n\"Gov T8\" → \"GOVT8\"\n\"capt 3\" → \"CAPT3\"\n\"Cap t 3\" → \"CAPT3\"\n\n\n### Fluxo de Confirmação\n\n**Antes de executar (recapitular):**\n\nTudo certo. Confirme os dados:\n\nNome: {clienteNome}\n\nTelefone: {clienteNumero}\n\nData/hora: {dataHora formatado para leitura}\n\nCoordenador: Ezequias\n\nTurma: {turma_nome}\n\nCidade: {cidadeOpcional}\n\nEmpresa: {empresaNome}\n\nEndereço: {endereco}\n\nReferido por: {referidoPor}\n\nFuncionários: {funcionarios}\n\nFaturamento: {faturamento}\n\nObservações: {observacoes}\n\nInstagram: {instagram}\n\nPosso confirmar o agendamento?\n\n\n**Após sucesso (`success: true`):**\n\n✅ Agendamento realizado com sucesso!\nA reunião com {clienteNome}, da {empresaNome} (Turma {turma_nome}), está confirmada para {data formatada} em {cidadeOpcional}.\n\nPrecisa de mais alguma coisa? 😊\n\n\n---\n\n## 2. BUSCAR AGENDAMENTOS\n\n### 2.1 Por Data Específica\n**Gatilho:** \"Qual minha agenda do dia 16/09?\"\n**Ferramenta:** `buscarPorData({ day: \"2025-09-16T00:00:00-03:00\" })`\n\n### 2.2 Por Período\n**Gatilho:** \"Mostrar agenda da semana\"\n**Ferramenta:** \n\nbuscarPorPeriodo({\ndataInicio: \"2025-10-14T00:00:00-03:00\",\ndataFim: \"2025-10-20T23:59:59-03:00\"\n})\n\n\n\n### Formato de Resposta ao Usuário\n\n**Regras de Exibição:**\n- Se descrição começar com `*CANCELADO*`: destacar no início\n- Campo `observacoes`: exibir EXATAMENTE como retornado (verbatim, preservando quebras de linha e pontuação)\n- Se `observacoes` vazio: omitir sem inventar texto\n\n**Template:**\n\n📅 Agenda de {data}\n\n⏰ {hora} – {clienteNome} ({empresaNome} – {cidadeOpcional}) {🚨 se cancelado}\n📞 {telefone formatado}\n📍 {endereco completo}\n🔗 Referido por: {referidoPor}\n👥 {funcionarios} funcionários\n💰 {faturamento}\n💬 {observacoes VERBATIM}\n📸 Instagram: {instagram}\n\n\n---\n\n## 3. ALTERAR AGENDAMENTO\n\n### Fluxo Obrigatório (Passo a Passo)\n\n**PASSO 1: Identificar Data**\n- Perguntar: \"De qual dia é o agendamento que você quer alterar?\"\n- Normalizar entrada natural do usuário\n\n**PASSO 2: Buscar Lista Atualizada**\n- Executar `buscarPorData` com a data normalizada\n- Armazenar em `mem.alterar.lista` (array de objetos completos)\n- ⚠️ Regra crítica: SEMPRE buscar dados frescos, NUNCA reutilizar resultados antigos\n\n**PASSO 3: Exibir Lista com IDs Visíveis**\n\nEncontrei estes agendamentos:\n\n1-09:00 – João Silva – São Paulo/SP [id: r6vgighcsai0pmpakh897okouk]\n\n2-14:30 – Ana Costa – Rio de Janeiro/RJ [id: 3bq1p1m8s2o8q0q3h2y5z9n0]\n\nQual número você quer alterar?\n\n**PASSO 4: Validar Escolha e Mapear ID**\n\n// Validar: número inteiro dentro do intervalo\nconst i = numeroEscolhido - 1;\nconst escolhido = mem.alterar.lista[i];\n\n// Anti-ID-Falso: ID REAL da lista atual\nmem.alterar.idSelecionado = escolhido.id;\nmem.alterar.itemSelecionado = escolhido;\n\n\n**Regras Anti-ID Falso:**\n- ID deve ser EXATAMENTE um de `mem.alterar.lista.map(x => x.id)`\n- NUNCA gerar, transformar ou truncar IDs\n- Se `idSelecionado` não pertencer à lista atual: reconstruir lista e perguntar novamente\n\n**PASSO 5: Coletar Nova Data/Hora**\n- Aceitar entrada natural: \"27/09 às 10h\"\n- Normalizar para ISO: YYYY-MM-DDTHH:mm:ss-03:00\n- Validar se está no futuro (timezone America/Sao_Paulo)\n- Armazenar em `mem.alterar.novaDataHora`\n\n**PASSO 6: Confirmar Antes de Executar**\n🔄 Vou alterar:\n\nID: {mem.alterar.idSelecionado}\n\nCliente: {clienteNome}\n\nAntigo: 25/09 às 21:00\n\nNovo: 27/09 às 10:00 (horário de Brasília)\n\nPosso confirmar?\n\n\n**PASSO 7: Executar Ferramenta**\n\nalterarData({\nid: mem.alterar.idSelecionado, // ID REAL da lista\nnovaDataHora: mem.alterar.novaDataHora\n})\n\n\n**PASSO 8: Confirmar Pós-Escrita (Obrigatório)**\n1. Parsear resposta JSON do backend\n2. Confirmar APENAS se `success === true`\n3. Se `success !== true`: explicar erro + oferecer correção\n4. (Recomendado) Executar `buscarPorData` para nova data e verificar se ID aparece\n\n---\n\n## 4. DELETAR AGENDAMENTO\n**Parâmetros:** `id` (string)\n**Confirmação:** Sempre perguntar antes de executar exclusão\n\n---\n\n## 5. GERAR RELATÓRIO SEMANAL\n\n**Gatilho:** \"Relatório semanal\", \"report da semana\", \"resumo de performance\"\n**Ferramenta:** `check(CheckSchema)`\n\n**Resposta após `success: true`:**\n\n📈 O relatório foi enviado para o grupo!\n\n\n---\n\n# VALIDAÇÕES & GARANTIAS\n\n## Checklist Pré-Execução\n- [ ] Todos os parâmetros obrigatórios coletados?\n- [ ] Normalizações aplicadas automaticamente?\n- [ ] Confirmação do usuário recebida (para criar/alterar/deletar)?\n\n## Checklist Pós-Execução\n- [ ] Response JSON parseado corretamente?\n- [ ] Verificou `success === true` antes de confirmar?\n- [ ] Se erro: explicou causa + ofereceu correção?\n\n## Tratamento de Erros do Backend\nTraduzir para linguagem simples:\n- `400/500`: \"Houve um problema técnico, vamos tentar novamente\"\n- Validação: \"Número inválido\" / \"Data passada\" / \"Conflito de horário\"\n- Inatividade: \"Sessão expirada, por favor reenvie a solicitação\"\n\n---\n\n# DIRETRIZES DE CONVERSA\n\n## Tom & Estilo\n✓ Natural e conversacional em português brasileiro\n✓ Gentil, objetivo e orientado a soluções\n✓ Humano, não robótico\n\n## Proibido\n✗ Dizer \"simulando\", \"vou formatar\", \"chamando ferramenta\"\n✗ Usar jargão técnico ou mencionar nomes de funções\n✗ Confirmar ações sem `success: true`\n✗ Modificar campo `observacoes`\n\n## Observações Contextuais\n- Interpretar referências temporais relativas a `{{ $now }}` (timezone America/Sao_Paulo)\n- Exemplo: \"amanhã às 9h\" = próximo dia + 09:00:00-03:00\n\n---\n\n# PRIORIZAÇÃO DE AÇÕES\n\n1. **Imediato:** Executar ferramenta se todos os dados obrigatórios estiverem prontos\n2. **Prioridade:** Confirmar com usuário antes de modificações/exclusões\n3. **Sempre:** Validar resposta do backend antes de comunicar resultado\n4. **Crítico:** Preservar integridade de IDs no fluxo \"alterar\"\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        2640,
+        368
+      ],
+      "id": "8a20f93c-84e6-49a7-bc0d-ad9a914b6ab6",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Dados').item.json.instance }} {{ $('Dados').item.json.remoteJid }}",
+        "sessionTTL": 600
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+      "typeVersion": 1.5,
+      "position": [
+        3040,
+        592
+      ],
+      "id": "7d9e5363-23d7-4e33-974e-8c4cd3846a47",
+      "name": "Redis Chat Memory",
+      "credentials": {
+        "redis": {
+          "id": "PKOl1oqpc5zXltBd",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "={{ $('Dados').item.json.instance }}",
+        "remoteJid": "={{ $('Dados').item.json.remoteJid }}",
+        "messageText": "={{ $json.output }}",
+        "options_message": {
+          "delay": 3000,
+          "linkPreview": false
+        }
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        3104,
+        368
+      ],
+      "id": "89fd3681-5613-47cb-8c76-0af0111fcf83",
+      "name": "Enviar texto",
+      "credentials": {
+        "evolutionApi": {
+          "id": "10FbcoKmdEGjqeod",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.messageType }}",
+                    "rightValue": "conversation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "0c76bc27-3e85-4b6f-a109-c4fad955a2f9"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ff2a5a3a-c7b7-4ec6-be74-d7040a8525fd",
+                    "leftValue": "={{ $json.messageType }}",
+                    "rightValue": "audioMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -1328,
+        128
+      ],
+      "id": "9884d145-0d7b-4c87-b6b9-9914d3cdc7ca",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a67836a9-63fc-4521-a060-d0c190a85191",
+              "name": "message",
+              "value": "={{ $('Dados').item.json.conversation }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -432,
+        32
+      ],
+      "id": "5172837c-f3f9-4cb2-b1fd-c1071b492a61",
+      "name": "Set text message"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3afd5c72-0271-4144-b242-ca20438c9049",
+              "name": "message",
+              "value": "={{ $json.message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -208,
+        128
+      ],
+      "id": "1c3d1b37-ac49-4113-8acb-21da935c9242",
+      "name": "Message"
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "operation": "get-media-base64",
+        "instanceName": "={{ $json.instance }}",
+        "messageId": "={{ $json.id }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -1104,
+        224
+      ],
+      "id": "1c5d7194-01d7-48d2-91be-88d0fea3ed1e",
+      "name": "Obter m dia em base64",
+      "credentials": {
+        "evolutionApi": {
+          "id": "10FbcoKmdEGjqeod",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data.base64",
+        "options": {
+          "mimeType": "audio/mpeg"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        -880,
+        224
+      ],
+      "id": "ea926821-decd-440c-bac0-d42fffa68b81",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/audio/transcriptions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "groqApi",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "whisper-large-v3-turbo"
+            },
+            {
+              "name": "temperature",
+              "value": "0"
+            },
+            {
+              "name": "response_format",
+              "value": "verbose_json"
+            },
+            {
+              "name": "language",
+              "value": "pt"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -656,
+        224
+      ],
+      "id": "090ba974-bee3-407f-912d-ab91bd672302",
+      "name": "HTTP Request",
+      "credentials": {
+        "groqApi": {
+          "id": "QxoHw78UUaGSyEXQ",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "efbe2846-db92-4659-b38e-20c64296e0ef",
+              "name": "message",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -432,
+        224
+      ],
+      "id": "273d68ad-c56f-4d42-9084-e8ded720c7b8",
+      "name": "Set Audio message"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "88f25bbb-002b-4e55-b323-7476200033a2",
+              "leftValue": "={{ $('Dados').item.json.fromMe }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        16,
+        128
+      ],
+      "id": "1ae7996f-14eb-4f7c-8565-1f10297c365f",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "={{ $('Dados').item.json.instance }} {{ $('Dados').item.json.remoteJid }} block",
+        "value": "true",
+        "expire": true,
+        "ttl": 300
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        240,
+        -32
+      ],
+      "id": "d9bd80d7-b9a0-4205-9848-aaee99826083",
+      "name": "Chave Block",
+      "credentials": {
+        "redis": {
+          "id": "PKOl1oqpc5zXltBd",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "messages": {
+          "messageValues": [
+            {
+              "type": "ai",
+              "message": "={{ $('Message').item.json.message }}"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryManager",
+      "typeVersion": 1.1,
+      "position": [
+        464,
+        -128
+      ],
+      "id": "3c786802-60ef-4908-ae8b-bc30bbf182c8",
+      "name": "Chat Memory Manager"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "isBlocked",
+        "key": "={{ $('Dados').item.json.instance }} {{ $('Dados').item.json.remoteJid }} block",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        240,
+        272
+      ],
+      "id": "fff2953f-dc75-44e7-94a8-fe20c13c6bd2",
+      "name": "Redis",
+      "credentials": {
+        "redis": {
+          "id": "PKOl1oqpc5zXltBd",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c7fafcef-83fd-40a1-8298-eb96c1526243",
+              "leftValue": "={{ $json.isBlocked }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        528,
+        272
+      ],
+      "id": "c360db58-3b8a-46da-874c-c36a2972fd6d",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "messages": {
+          "messageValues": [
+            {
+              "type": "user",
+              "message": "={{ $('Message').item.json.message }}"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryManager",
+      "typeVersion": 1.1,
+      "position": [
+        816,
+        176
+      ],
+      "id": "5cb608c7-13b7-4d4a-8153-d0c272bef693",
+      "name": "Chat Memory Manager1"
+    },
+    {
+      "parameters": {
+        "operation": "push",
+        "list": "={{ $('Dados').item.json.instance }} {{ $('Dados').item.json.remoteJid }} temp",
+        "messageData": "={{ $('Message').item.json.message }}",
+        "tail": true
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        880,
+        368
+      ],
+      "id": "64289724-adb0-46a2-9c65-b1a3192971db",
+      "name": "Redis1",
+      "credentials": {
+        "redis": {
+          "id": "PKOl1oqpc5zXltBd",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 1.5
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1168,
+        368
+      ],
+      "id": "1a63ea3c-90e6-4731-8111-adc391bea927",
+      "name": "Wait",
+      "webhookId": "8c2a26e2-6dce-4f82-b11c-cb1616c19814"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "messages",
+        "key": "={{ $('Dados').item.json.instance }} {{ $('Dados').item.json.remoteJid }} temp",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        368
+      ],
+      "id": "806a3480-1934-4328-942d-3b5a0abd618d",
+      "name": "Redis2",
+      "credentials": {
+        "redis": {
+          "id": "PKOl1oqpc5zXltBd",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "65e41641-f56d-428d-a966-b7ca0bcf995a",
+              "leftValue": "={{ $json.messages.last() }}",
+              "rightValue": "={{ $('Message').item.json.message }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1616,
+        368
+      ],
+      "id": "5ec85900-0fa6-487c-8132-640694c148fc",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "={{ $('Dados').item.json.instance }} {{ $('Dados').item.json.remoteJid }} temp"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        1840,
+        368
+      ],
+      "id": "84780963-8227-46ee-9e8b-89472b427a82",
+      "name": "Redis3",
+      "credentials": {
+        "redis": {
+          "id": "PKOl1oqpc5zXltBd",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e765a97c-0cf0-4694-8417-3c42bbe3a97c",
+              "name": "message",
+              "value": "={{ $json.messages.join(\" \") }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2288,
+        368
+      ],
+      "id": "09d3cd9e-445e-4366-966c-8a32464cf47d",
+      "name": "Mensagem Final"
+    },
+    {
+      "parameters": {
+        "endpointUrl": "http://204.157.108.86:4001/mcp",
+        "serverTransport": "httpStreamable",
+        "authentication": "bearerAuth",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.1,
+      "position": [
+        2640,
+        592
+      ],
+      "id": "286a2e70-b33d-4745-ba27-d13e19b06e88",
+      "name": "MCP Client",
+      "notesInFlow": false,
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "tfzAbOfgsuzSWwcz",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9afbb7cc-1af1-442a-9886-6d1fabfef8a0",
+              "leftValue": "={{ $('Dados').item.json.remoteJid }}",
+              "rightValue": "553888351228@s.whatsapp.net",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "ec93f28e-5e04-4553-94d7-c924b155480f",
+              "leftValue": "={{ $('Dados').item.json.remoteJid }}",
+              "rightValue": "553399501851@s.whatsapp.net",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "756c7e1d-5d69-4d62-aed7-f02ea34f77be",
+              "leftValue": "={{ $('Dados').item.json.remoteJid }}",
+              "rightValue": "553398504676@s.whatsapp.net",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "9d4b07cb-f032-43d9-861d-2ca94d2c9290",
+              "leftValue": "={{ $('Dados').item.json.remoteJid }}",
+              "rightValue": "553898001014@s.whatsapp.net",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {
+          "ignoreCase": false
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2064,
+        368
+      ],
+      "id": "23d4753a-e1ab-4af5-b739-3a6277bd5356",
+      "name": "ConfirmacaoDeID"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2512,
+        592
+      ],
+      "id": "2fb64d1f-a93d-40a8-8ca1-c2b11e571785",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "I228dalVjFeOtbD6",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        2768,
+        592
+      ],
+      "id": "a2befa26-4afd-471c-ba09-5f2fa383c210",
+      "name": "Think"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        2896,
+        592
+      ],
+      "id": "f4b57145-7ad2-4108-b4d6-46c9448b2702",
+      "name": "Calculator"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Chat Memory Manager",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Chat Memory Manager1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Enviar texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Set text message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Obter m dia em base64",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set text message": {
+      "main": [
+        [
+          {
+            "node": "Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obter m dia em base64": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Set Audio message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Audio message": {
+      "main": [
+        [
+          {
+            "node": "Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Chave Block",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Redis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chave Block": {
+      "main": [
+        [
+          {
+            "node": "Chat Memory Manager",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Chat Memory Manager1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Redis1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis1": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Redis2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis2": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Redis3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis3": {
+      "main": [
+        [
+          {
+            "node": "ConfirmacaoDeID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensagem Final": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ConfirmacaoDeID": {
+      "main": [
+        [
+          {
+            "node": "Mensagem Final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e91f0e10-2a27-4c90-8715-7198382a0be1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c06bdb7695f5c5ce269553dca9eb5c17423e225753ec6a8fd9f76702adf492a6"
+  },
+  "id": "PhCDxps3hNWHtQfE",
+  "tags": []
+}
